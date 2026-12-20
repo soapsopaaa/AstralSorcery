@@ -29,36 +29,25 @@ public class SolarEclipseEvent extends CelestialEvent {
 
     @Override
     public void tick(Level world, RandomSource rand, LevelSkyContext ctx) {
-        for (int i = 0; i < 12 + rand.nextInt(12); i++) {
-            rand.nextLong(); //Flush
+        int suggestedDayLength;
+        for (int i = 0; i < 12 + rand.nextInt(12); ++i) {
+            rand.nextLong();
         }
-        int rOffset = rand.nextInt(36);
-        if (rOffset >= 18) {
-            rOffset -= 36;
-        }
-
         int halfTime = this.getEventDuration() / 2;
-
-        int offset = 36 - rOffset;
-        int repeat = 36;
+        int offset = -20;
+        int repeat = 40;
         long wTime = world.getDayTime();
-
-        int suggestedDayLength = GeneralConfig.CONFIG.dayLength.get();
-
-        int solarTime = (int) ((wTime - offset * suggestedDayLength) % (repeat * suggestedDayLength));
-        dayOfEvent = solarTime >= 0 && solarTime < suggestedDayLength;
-        int midSOffset = suggestedDayLength / 4; //Rounding errors are not my fault.
-
-        if (wTime > suggestedDayLength &&
-                solarTime > (midSOffset - halfTime) &&
-                solarTime < (midSOffset + halfTime)) {
-            active = true;
-            prevEventTick = eventTick;
-            eventTick = solarTime - (midSOffset - halfTime);
+        int solarTime = (int)((wTime - (long)(offset * (suggestedDayLength = ((Integer)GeneralConfig.CONFIG.dayLength.get()).intValue()))) % (long)(repeat * suggestedDayLength));
+        this.dayOfEvent = solarTime >= 0 && solarTime < suggestedDayLength;
+        int midSOffset = suggestedDayLength / 4;
+        if (wTime > (long)suggestedDayLength && solarTime > midSOffset - halfTime && solarTime < midSOffset + halfTime) {
+            this.active = true;
+            this.prevEventTick = this.eventTick;
+            this.eventTick = solarTime - (midSOffset - halfTime);
         } else {
-            active = false;
-            prevEventTick = 0;
-            eventTick = 0;
+            this.active = false;
+            this.prevEventTick = 0;
+            this.eventTick = 0;
         }
     }
 
@@ -83,6 +72,6 @@ public class SolarEclipseEvent extends CelestialEvent {
     }
 
     public int getEventDuration() {
-        return GeneralConfig.CONFIG.dayLength.get() / 5;
+        return GeneralConfig.CONFIG.dayLength.get() / 4;
     }
 }
