@@ -29,28 +29,25 @@ public class LunarEclipseEvent extends CelestialEvent {
 
     @Override
     public void tick(Level world, RandomSource rand, LevelSkyContext ctx) {
-        for (int i = 0; i < 12 + rand.nextInt(12); i++) {
-            rand.nextLong(); //Flush
+        int suggestedDayLength;
+        for (int i = 0; i < 12 + rand.nextInt(12); ++i) {
+            rand.nextLong();
         }
         int halfTime = this.getEventDuration() / 2;
-
-        int repeat = 68;
+        int offset = -40;
+        int repeat = 40;
         long wTime = world.getDayTime();
-        int suggestedDayLength = GeneralConfig.CONFIG.dayLength.get();
-        int lunarTime = (int) (wTime % (repeat * suggestedDayLength));
-        dayOfEvent = lunarTime >= 0 && lunarTime < suggestedDayLength;
-        int midLOffset = Math.round(suggestedDayLength * 0.75F); //Rounding errors are not my fault.
-
-        if (wTime > suggestedDayLength &&
-                lunarTime > (midLOffset - halfTime) &&
-                lunarTime < (midLOffset + halfTime)) {
-            active = true;
-            prevEventTick = eventTick;
-            eventTick = lunarTime - (midLOffset - halfTime);
+        int lunarTime = (int)((wTime - (long)(offset * (suggestedDayLength = ((Integer)GeneralConfig.CONFIG.dayLength.get()).intValue()))) % (long)(repeat * suggestedDayLength));
+        this.dayOfEvent = lunarTime >= 0 && lunarTime < suggestedDayLength;
+        int midLOffset = Math.round((float)suggestedDayLength * 0.75f);
+        if (lunarTime > midLOffset - halfTime && lunarTime < midLOffset + halfTime) {
+            this.active = true;
+            this.prevEventTick = this.eventTick;
+            this.eventTick = lunarTime - (midLOffset - halfTime);
         } else {
-            active = false;
-            prevEventTick = 0;
-            eventTick = 0;
+            this.active = false;
+            this.prevEventTick = 0;
+            this.eventTick = 0;
         }
     }
 
@@ -75,6 +72,6 @@ public class LunarEclipseEvent extends CelestialEvent {
     }
 
     public int getEventDuration() {
-        return GeneralConfig.CONFIG.dayLength.get() / 5;
+        return GeneralConfig.CONFIG.dayLength.get() / 4;
     }
 }
