@@ -245,8 +245,7 @@ public class AstralSkyRenderer {
             } else {
                 eclTick = lunarHalf - eclTick;
             }
-            float perc = eclTick / lunarHalf;
-            RenderSystem.setShaderColor(1F, 0.4F + (0.6F * perc), 0.4F + (0.6F * perc), rainAlpha);
+            RenderSystem.setShaderColor(1F, 0F, 0F, rainAlpha);
             this.renderMoon(pose, level);
         } else {
             this.renderMoon(pose, level);
@@ -255,7 +254,7 @@ public class AstralSkyRenderer {
     }
 
     private void renderMoon(PoseStack renderStack, Level world) {
-        float moonSize = 20F;
+        float moonSize = 30F;
 
         int moonPhase = world.getMoonPhase();
         int i = moonPhase % 4;
